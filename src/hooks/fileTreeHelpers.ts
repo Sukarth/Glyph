@@ -6,7 +6,7 @@ export interface FileTreeMoveOptions {
 
 export type FileTreeOrderByDir = Record<string, string[]>;
 
-export const ROOT_FILE_TREE_ORDER_KEY = "__root__";
+export const ROOT_FILE_TREE_ORDER_KEY = "\u0000root";
 
 export function compareEntries(a: FsEntry, b: FsEntry): number {
 	if (a.kind === "dir" && b.kind === "file") return -1;
@@ -193,6 +193,20 @@ export function withInsertedEntry(
 ): FsEntry[] {
 	if (entries.some((e) => e.rel_path === entry.rel_path)) return entries;
 	return [...entries, entry].sort(compareEntries);
+}
+
+export function withInsertedEntryAtIndex(
+	entries: FsEntry[],
+	entry: FsEntry,
+	index: number | undefined,
+): FsEntry[] {
+	const filtered = entries.filter((existing) => existing.rel_path !== entry.rel_path);
+	const targetIndex = clampInsertionIndex(index, filtered.length);
+	return [
+		...filtered.slice(0, targetIndex),
+		entry,
+		...filtered.slice(targetIndex),
+	];
 }
 
 export function rewritePrefix(path: string, from: string, to: string): string {
